@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Claude Usage</title>
+  <meta name="description" content="Xem mức sử dụng gói Claude Pro/Max theo thời gian thực">
+  <meta name="theme-color" content="#1c1b1a" media="(prefers-color-scheme: dark)">
+  <meta name="theme-color" content="#f6f5f2" media="(prefers-color-scheme: light)">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="Claude Usage">
+  <link rel="manifest" href="/manifest.webmanifest">
+  <link rel="icon" href="/icons/icon-192.png" type="image/png">
+  <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png">
+  <link rel="stylesheet" href="/style.css">
+  <script src="/app.js" defer></script>
+</head>
+<body>
+  <!-- ĐĂNG NHẬP -->
+  <main id="view-login" class="view" hidden>
+    <header class="topbar">
+      <button id="login-cancel" class="icon-btn" type="button" aria-label="Quay lại" hidden>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>
+      </button>
+      <h1>Claude Usage</h1>
+    </header>
+
+    <section class="login">
+      <p class="lead">Xem mức sử dụng gói Claude Pro/Max của bạn: giới hạn 5 giờ và giới hạn tuần.</p>
+
+      <ol class="steps">
+        <li>
+          <span class="step-no">1</span>
+          <div>
+            <p class="step-title">Đăng nhập Claude</p>
+            <p class="hint">Trang đăng nhập Claude sẽ mở ra. Đăng nhập rồi bấm <b>Authorize</b>.</p>
+            <button id="btn-start" class="btn primary" type="button">Đăng nhập với Claude</button>
+          </div>
+        </li>
+        <li id="step-code" class="disabled">
+          <span class="step-no">2</span>
+          <div>
+            <p class="step-title">Dán mã xác nhận</p>
+            <p class="hint">Claude sẽ hiện một mã. Bấm copy, quay lại đây và dán vào ô dưới.</p>
+            <form id="form-code" autocomplete="off">
+              <div class="code-row">
+                <input id="input-code" type="text" inputmode="text" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="Dán mã ở đây" disabled>
+                <button id="btn-paste" class="btn" type="button" disabled>Dán</button>
+              </div>
+              <button id="btn-submit" class="btn primary" type="submit" disabled>Xác nhận</button>
+            </form>
+          </div>
+        </li>
+      </ol>
+
+      <p id="login-error" class="error" role="alert" hidden></p>
+
+      <details class="note">
+        <summary>Muốn thêm một tài khoản Claude khác?</summary>
+        <p>Trang đăng nhập dùng phiên claude.ai đang mở trong trình duyệt. Hãy đăng xuất claude.ai trên trình duyệt trước, hoặc copy link đăng nhập và mở trong tab ẩn danh.</p>
+        <button id="btn-copy-link" class="btn small" type="button" disabled>Copy link đăng nhập</button>
+      </details>
+
+      <p class="fineprint">Ứng dụng cá nhân, không phải sản phẩm chính thức của Anthropic. Chỉ xin quyền đọc hồ sơ và usage, không thể dùng để chat. Token chỉ lưu trên thiết bị này.</p>
+    </section>
+  </main>
+
+  <!-- BẢNG USAGE -->
+  <main id="view-dash" class="view" hidden>
+    <header class="topbar">
+      <button id="btn-account" class="account-chip" type="button" aria-haspopup="dialog">
+        <span class="avatar" id="acc-avatar">?</span>
+        <span class="acc-name" id="acc-name">Tài khoản</span>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>
+      </button>
+      <button id="btn-refresh" class="icon-btn" type="button" aria-label="Làm mới">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.34-5.66M20 4v5h-5"/></svg>
+      </button>
+    </header>
+
+    <section class="cards">
+      <article class="card" id="w5h">
+        <div class="card-head">
+          <h2>Phiên 5 giờ</h2>
+          <span class="pct">—</span>
+        </div>
+        <div class="bar" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-label="Phiên 5 giờ"><i></i></div>
+        <p class="reset"><span class="reset-in">—</span><span class="reset-at"></span></p>
+      </article>
+
+      <article class="card" id="w7d">
+        <div class="card-head">
+          <h2>Giới hạn tuần</h2>
+          <span class="pct">—</span>
+        </div>
+        <div class="bar" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-label="Giới hạn tuần"><i></i></div>
+        <p class="reset"><span class="reset-in">—</span><span class="reset-at"></span></p>
+      </article>
+    </section>
+
+    <footer class="status">
+      <p id="status-msg" class="status-msg" role="status"></p>
+      <p id="updated" class="updated"></p>
+    </footer>
+  </main>
+
+  <!-- DANH SÁCH TÀI KHOẢN -->
+  <div id="sheet" class="sheet" hidden>
+    <div class="sheet-backdrop" data-close></div>
+    <div class="sheet-panel" role="dialog" aria-modal="true" aria-labelledby="sheet-title">
+      <div class="sheet-grip"></div>
+      <h2 id="sheet-title">Tài khoản</h2>
+      <ul id="acc-list" class="acc-list"></ul>
+      <button id="btn-add" class="btn" type="button">+ Thêm tài khoản</button>
+      <button class="btn ghost" type="button" data-close>Đóng</button>
+    </div>
+  </div>
+</body>
+</html>
