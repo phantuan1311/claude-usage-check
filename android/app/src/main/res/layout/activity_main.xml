@@ -1,0 +1,334 @@
+<?xml version="1.0" encoding="utf-8"?>
+<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/scroll"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@color/bg"
+    android:clipToPadding="false"
+    android:fillViewport="true"
+    android:padding="16dp">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical">
+
+        <!-- ================= ĐĂNG NHẬP ================= -->
+        <LinearLayout
+            android:id="@+id/loginPanel"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical">
+
+            <TextView
+                style="@style/Title"
+                android:text="Claude Usage" />
+
+            <TextView
+                style="@style/Muted"
+                android:layout_marginBottom="16dp"
+                android:text="Xem mức sử dụng gói Claude Pro/Max: giới hạn 5 giờ và giới hạn tuần." />
+
+            <LinearLayout style="@style/Card">
+
+                <TextView
+                    style="@style/CardTitle"
+                    android:text="1. Đăng nhập Claude" />
+
+                <TextView
+                    style="@style/Muted"
+                    android:text="Trang đăng nhập Claude sẽ mở trong trình duyệt. Đăng nhập rồi bấm Authorize." />
+
+                <Button
+                    android:id="@+id/btnStart"
+                    style="@style/PrimaryButton"
+                    android:text="Đăng nhập với Claude" />
+            </LinearLayout>
+
+            <LinearLayout
+                android:id="@+id/codeCard"
+                style="@style/Card">
+
+                <TextView
+                    style="@style/CardTitle"
+                    android:text="2. Dán mã xác nhận" />
+
+                <TextView
+                    style="@style/Muted"
+                    android:text="Claude sẽ hiện một mã. Bấm copy, quay lại đây và bấm Dán." />
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="8dp"
+                    android:gravity="center_vertical"
+                    android:orientation="horizontal">
+
+                    <EditText
+                        android:id="@+id/inputCode"
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:fontFamily="monospace"
+                        android:hint="Dán mã ở đây"
+                        android:importantForAutofill="no"
+                        android:inputType="textNoSuggestions|textVisiblePassword"
+                        android:singleLine="true"
+                        android:textColor="@color/text"
+                        android:textColorHint="@color/muted" />
+
+                    <Button
+                        android:id="@+id/btnPaste"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="Dán" />
+                </LinearLayout>
+
+                <Button
+                    android:id="@+id/btnSubmit"
+                    style="@style/PrimaryButton"
+                    android:text="Xác nhận" />
+            </LinearLayout>
+
+            <TextView
+                android:id="@+id/loginError"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="12dp"
+                android:background="@drawable/card_bg"
+                android:padding="14dp"
+                android:textColor="@color/bad"
+                android:visibility="gone" />
+
+            <LinearLayout style="@style/Card">
+
+                <TextView
+                    style="@style/CardTitle"
+                    android:text="Muốn thêm một tài khoản Claude khác?" />
+
+                <TextView
+                    style="@style/Muted"
+                    android:text="Trang đăng nhập dùng phiên claude.ai đang mở trong trình duyệt. Hãy đăng xuất claude.ai trên trình duyệt trước, hoặc copy link đăng nhập và mở trong tab ẩn danh." />
+
+                <Button
+                    android:id="@+id/btnCopyLink"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="6dp"
+                    android:text="Copy link đăng nhập" />
+            </LinearLayout>
+
+            <Button
+                android:id="@+id/btnCancel"
+                style="?android:attr/borderlessButtonStyle"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="8dp"
+                android:text="Quay lại"
+                android:textColor="@color/muted"
+                android:visibility="gone" />
+
+            <TextView
+                style="@style/Fine"
+                android:text="Ứng dụng cá nhân, không phải sản phẩm chính thức của Anthropic. Chỉ xin quyền đọc hồ sơ và usage, không thể dùng để chat. Token chỉ lưu trên điện thoại này." />
+        </LinearLayout>
+
+        <!-- ================= BẢNG USAGE ================= -->
+        <LinearLayout
+            android:id="@+id/dashPanel"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            android:visibility="gone">
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:gravity="center_vertical"
+                android:orientation="horizontal">
+
+                <Button
+                    android:id="@+id/btnAccount"
+                    style="?android:attr/borderlessButtonStyle"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:ellipsize="end"
+                    android:gravity="start|center_vertical"
+                    android:singleLine="true"
+                    android:textAllCaps="false"
+                    android:textColor="@color/text"
+                    android:textSize="16sp"
+                    android:textStyle="bold" />
+
+                <Button
+                    android:id="@+id/btnRefresh"
+                    style="?android:attr/borderlessButtonStyle"
+                    android:layout_width="56dp"
+                    android:layout_height="56dp"
+                    android:text="⟳"
+                    android:textColor="@color/text"
+                    android:textSize="22sp" />
+            </LinearLayout>
+
+            <!-- Phiên 5 giờ -->
+            <LinearLayout style="@style/Card">
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:gravity="center_vertical"
+                    android:orientation="horizontal">
+
+                    <TextView
+                        style="@style/CardLabel"
+                        android:text="Phiên 5 giờ" />
+
+                    <TextView
+                        android:id="@+id/pct5"
+                        style="@style/BigPct" />
+                </LinearLayout>
+
+                <ProgressBar
+                    android:id="@+id/bar5"
+                    style="@style/UsageBar" />
+
+                <LinearLayout style="@style/ResetRow">
+
+                    <TextView
+                        android:id="@+id/resetIn5"
+                        style="@style/ResetIn" />
+
+                    <TextView
+                        android:id="@+id/resetAt5"
+                        style="@style/ResetAt" />
+                </LinearLayout>
+            </LinearLayout>
+
+            <!-- Giới hạn tuần -->
+            <LinearLayout style="@style/Card">
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:gravity="center_vertical"
+                    android:orientation="horizontal">
+
+                    <TextView
+                        style="@style/CardLabel"
+                        android:text="Giới hạn tuần" />
+
+                    <TextView
+                        android:id="@+id/pct7"
+                        style="@style/BigPct" />
+                </LinearLayout>
+
+                <ProgressBar
+                    android:id="@+id/bar7"
+                    style="@style/UsageBar" />
+
+                <LinearLayout style="@style/ResetRow">
+
+                    <TextView
+                        android:id="@+id/resetIn7"
+                        style="@style/ResetIn" />
+
+                    <TextView
+                        android:id="@+id/resetAt7"
+                        style="@style/ResetAt" />
+                </LinearLayout>
+            </LinearLayout>
+
+            <TextView
+                android:id="@+id/statusMsg"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="12dp"
+                android:gravity="center"
+                android:textSize="13sp"
+                android:visibility="gone" />
+
+            <TextView
+                android:id="@+id/updatedText"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="6dp"
+                android:gravity="center"
+                android:textColor="@color/muted"
+                android:textSize="13sp" />
+
+            <!-- Cài đặt -->
+            <LinearLayout
+                style="@style/Card"
+                android:layout_marginTop="20dp">
+
+                <TextView
+                    style="@style/CardTitle"
+                    android:text="Cập nhật" />
+
+                <Switch
+                    android:id="@+id/swService"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="6dp"
+                    android:minHeight="48dp"
+                    android:text="Chạy nền + hiện thông báo"
+                    android:textColor="@color/text"
+                    android:textSize="15sp" />
+
+                <TextView
+                    style="@style/Muted"
+                    android:text="Cập nhật widget theo nhịp bên dưới khi màn hình đang bật, và ngay khi mở khoá máy. Thông báo hiện % cả trên màn hình khoá. Tắt màn hình thì dừng gọi." />
+
+                <RadioGroup
+                    android:id="@+id/rgInterval"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="8dp"
+                    android:orientation="horizontal">
+
+                    <RadioButton
+                        android:id="@+id/rb60"
+                        android:layout_width="0dp"
+                        android:layout_height="48dp"
+                        android:layout_weight="1"
+                        android:text="60 giây"
+                        android:textColor="@color/text" />
+
+                    <RadioButton
+                        android:id="@+id/rb30"
+                        android:layout_width="0dp"
+                        android:layout_height="48dp"
+                        android:layout_weight="1"
+                        android:text="30 giây"
+                        android:textColor="@color/text" />
+                </RadioGroup>
+
+                <Button
+                    android:id="@+id/btnBattery"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="6dp"
+                    android:text="Cho phép chạy nền (tắt tối ưu pin)" />
+
+                <TextView
+                    style="@style/Muted"
+                    android:layout_marginTop="6dp"
+                    android:text="Không bật chạy nền: widget vẫn tự cập nhật khoảng 15 phút một lần, khi mở app và khi chạm nút ⟳ trên widget." />
+            </LinearLayout>
+
+            <Button
+                android:id="@+id/btnLogout"
+                style="?android:attr/borderlessButtonStyle"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="12dp"
+                android:text="Đăng xuất tài khoản này"
+                android:textColor="@color/bad" />
+
+            <TextView
+                style="@style/Fine"
+                android:text="Ứng dụng cá nhân, không phải sản phẩm chính thức của Anthropic." />
+        </LinearLayout>
+    </LinearLayout>
+</ScrollView>

@@ -1,0 +1,72 @@
+name: Android APK
+
+on:
+  push:
+    paths:
+      - "android/**"
+      - ".github/workflows/android.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: android
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: "8.9"
+
+      # Ký APK bằng một khoá cố định (lưu trong GitHub Secrets) để cài đè bản mới không phải gỡ app.
+      - name: Chuẩn bị khoá ký
+        env:
+          KEYSTORE_B64: ${{ secrets.KEYSTORE_B64 }}
+        run: |
+          if [ -n "$KEYSTORE_B64" ]; then
+            echo "$KEYSTORE_B64" | base64 -d > "$RUNNER_TEMP/release.jks"
+            echo "KEYSTORE_FILE=$RUNNER_TEMP/release.jks" >> "$GITHUB_ENV"
+          else
+            echo "::warning::Chưa có secret KEYSTORE_B64, APK sẽ được ký bằng khoá debug tạm thời."
+          fi
+
+      - name: Build APK
+        env:
+          VERSION_CODE: ${{ github.run_number }}
+          KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
+          KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
+        run: |
+          gradle assembleRelease --no-daemon --stacktrace
+          mkdir -p ../dist
+          cp app/build/outputs/apk/release/*.apk "../dist/claude-usage-1.0.${{ github.run_number }}.apk"
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: claude-usage-apk
+          path: dist/*.apk
+
+      # Tạo bản phát hành để tải APK thẳng từ điện thoại.
+      - name: Tạo GitHub Release
+        working-directory: .
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          TAG="android-v1.0.${{ github.run_number }}"
+          PRE=""
+          if [ "${{ github.ref_name }}" != "main" ]; then PRE="--prerelease"; fi
+          gh release create "$TAG" dist/*.apk \
+            --target "${{ github.sha }}" \
+            --title "Claude Usage Android 1.0.${{ github.run_number }}" \
+            --notes "Build tự động từ nhánh ${{ github.ref_name }} (${{ github.sha }})." \
+            $PRE

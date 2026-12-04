@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Đồng hồ đo dạng vòng cung 270°, tô 68%: cùng hình với icon bản web -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <path
+        android:pathData="M35.62,74.38 A26,26 0 1,1 72.38,74.38"
+        android:strokeWidth="7"
+        android:strokeColor="#3A3834" />
+    <path
+        android:pathData="M35.62,74.38 A26,26 0 1,1 73.5,38.81"
+        android:strokeWidth="7"
+        android:strokeColor="#E0825A" />
+    <path
+        android:fillColor="#F1EFEA"
+        android:pathData="M69,38.81 a4.5,4.5 0 1,0 9,0 a4.5,4.5 0 1,0 -9,0" />
+</vector>
