@@ -1,8 +1,10 @@
-name: Android smoke test
+﻿name: Android smoke test
 
-# Chạy app trên máy ảo Android, mở màn hình chính và in log crash (nếu có).
+# Cháº¡y app trÃªn mÃ¡y áº£o Android, má»Ÿ mÃ n hÃ¬nh chÃ­nh vÃ  in log crash (náº¿u cÃ³).
 on:
   workflow_dispatch:
+  push:
+    branches: [android-widget]
 
 jobs:
   smoke:
@@ -24,13 +26,13 @@ jobs:
         working-directory: android
         run: gradle assembleDebug --no-daemon
 
-      - name: Bật KVM
+      - name: Báº­t KVM
         run: |
           echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
           sudo udevadm control --reload-rules
           sudo udevadm trigger --name-match=kvm
 
-      - name: Chạy trên máy ảo
+      - name: Cháº¡y trÃªn mÃ¡y áº£o
         uses: reactivecircus/android-emulator-runner@v2
         with:
           api-level: 34
