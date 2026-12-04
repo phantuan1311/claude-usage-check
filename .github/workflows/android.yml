@@ -5,6 +5,7 @@ on:
     paths:
       - "android/**"
       - ".github/workflows/android.yml"
+      - ".github/smoke.sh"
   workflow_dispatch:
 
 permissions:
@@ -56,9 +57,49 @@ jobs:
           name: claude-usage-apk
           path: dist/*.apk
 
-      # Tạo bản phát hành để tải APK thẳng từ điện thoại.
+  # Chạy APK trên máy ảo Android 14 và 15. App crash thì không phát hành.
+  smoke:
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        api: [34, 35]
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/download-artifact@v4
+        with:
+          name: claude-usage-apk
+          path: dist
+
+      - name: Bật KVM
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+
+      - name: Chạy thử trên máy ảo
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: ${{ matrix.api }}
+          target: google_apis
+          arch: x86_64
+          disable-animations: true
+          script: bash .github/smoke.sh dist/claude-usage-1.0.${{ github.run_number }}.apk
+
+  # Tạo bản phát hành để tải APK thẳng từ điện thoại.
+  release:
+    needs: smoke
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: claude-usage-apk
+          path: dist
+
       - name: Tạo GitHub Release
-        working-directory: .
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
@@ -66,7 +107,8 @@ jobs:
           PRE=""
           if [ "${{ github.ref_name }}" != "main" ]; then PRE="--prerelease"; fi
           gh release create "$TAG" dist/*.apk \
+            -R "${{ github.repository }}" \
             --target "${{ github.sha }}" \
             --title "Claude Usage Android 1.0.${{ github.run_number }}" \
-            --notes "Build tự động từ nhánh ${{ github.ref_name }} (${{ github.sha }})." \
+            --notes "Build tự động từ nhánh ${{ github.ref_name }} (${{ github.sha }}). Đã chạy thử trên máy ảo Android 14 và 15." \
             $PRE

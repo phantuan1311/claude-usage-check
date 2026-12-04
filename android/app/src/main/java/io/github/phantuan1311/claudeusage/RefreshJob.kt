@@ -26,16 +26,21 @@ class RefreshJob : JobService() {
     companion object {
         private const val JOB_ID = 1
 
+        /** Không bao giờ được làm crash app: tác vụ này chỉ là dự phòng. */
         fun schedule(c: Context) {
-            val js = c.getSystemService(JobScheduler::class.java)
-            if (js.getPendingJob(JOB_ID) != null) return
-            js.schedule(
-                JobInfo.Builder(JOB_ID, ComponentName(c, RefreshJob::class.java))
-                    .setPeriodic(15 * 60_000L)
-                    .setRequiredNetworkType(JobInfo.NETWORK_TYPE_ANY)
-                    .setPersisted(true)
-                    .build(),
-            )
+            try {
+                val js = c.getSystemService(JobScheduler::class.java)
+                if (js.getPendingJob(JOB_ID) != null) return
+                js.schedule(
+                    JobInfo.Builder(JOB_ID, ComponentName(c, RefreshJob::class.java))
+                        .setPeriodic(15 * 60_000L)
+                        .setRequiredNetworkType(JobInfo.NETWORK_TYPE_ANY)
+                        .setPersisted(true)
+                        .build(),
+                )
+            } catch (e: Exception) {
+                android.util.Log.w("ClaudeUsage", "Không đặt được tác vụ nền", e)
+            }
         }
     }
 }
